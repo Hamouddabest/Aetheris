@@ -2,19 +2,13 @@ name: Aetheris source build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "3.x"
-  pull_request:
-    branches:
-      - "3.x"
 
 permissions:
   contents: read
 
 concurrency:
-  group: aetheris-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: aetheris-manual-build
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -28,22 +22,28 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Select Xcode
+      - name: Select and inspect Xcode
         run: |
+          set -euo pipefail
           xcode-select -p
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
-      - name: Install signing utility
+      - name: Install build dependencies
         run: |
-          brew update
+          set -euo pipefail
           brew install ldid libarchive
-          test -f /opt/homebrew/opt/libarchive/include/archive.h
-          echo "libarchive headers verified"
+          LIBARCHIVE_PREFIX="$(brew --prefix libarchive)"
+          echo "LIBARCHIVE_PREFIX=$LIBARCHIVE_PREFIX" >> "$GITHUB_ENV"
+          echo "CPATH=$LIBARCHIVE_PREFIX/include" >> "$GITHUB_ENV"
+          echo "LIBRARY_PATH=$LIBARCHIVE_PREFIX/lib" >> "$GITHUB_ENV"
+          test -f "$LIBARCHIVE_PREFIX/include/archive.h"
+          echo "Verified header: $LIBARCHIVE_PREFIX/include/archive.h"
+          ldid -h >/dev/null 2>&1 || true
 
       - name: Build source tree
         run: |
-          set -o pipefail
+          set -euo pipefail
           make -j2
 
       - name: Publish build outputs
