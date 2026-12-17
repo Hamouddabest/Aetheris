@@ -24,7 +24,8 @@
 - [x] Public Aetheris repository created from the Dopamine codebase.
 - [x] Initial project identity and research target documented.
 - [ ] Audit inherited build system, dependencies, and app identity.
-- [ ] Establish a reproducible baseline build.
+- [x] Add a macOS GitHub Actions source-build workflow (`.github/workflows/aetheris-build.yml`).
+- [ ] Run the workflow and establish a successful reproducible baseline build.
 - [ ] Investigate iOS 27.0 compatibility on A13.
 - [ ] Validate any changes on a test device before claiming functionality.
 
