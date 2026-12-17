@@ -1,0 +1,64 @@
+name: Aetheris source build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "3.x"
+  pull_request:
+    branches:
+      - "3.x"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aetheris-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build inherited rootless source
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install signing utility
+        run: |
+          brew update
+          brew install ldid
+
+      - name: Build source tree
+        run: |
+          set -o pipefail
+          make -j2
+
+      - name: Publish build outputs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aetheris-inherited-source-build
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            Application/Dopamine.ipa
+            Application/Dopamine.tipa
+            BaseBin/basebin.tar
+            Standalone/Dopamine.tar
+
+      - name: Explain build scope
+        if: always()
+        run: |
+          echo "A successful compile only confirms that the inherited source builds."
+          echo "It does not establish iOS 27.0 exploit compatibility or a working jailbreak."
