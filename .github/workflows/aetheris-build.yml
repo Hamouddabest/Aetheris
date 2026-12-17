@@ -37,7 +37,7 @@ jobs:
       - name: Install signing utility
         run: |
           brew update
-          brew install ldid
+          brew install ldid libarchive
 
       - name: Build source tree
         run: |
